@@ -1,23 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth } from "./provider";
-import dynamic from "next/dynamic";
+import React from "react";
 
-export default function HomePage() {
-  const { user } = useAuth();
-  const router = useRouter();
+import Hero from "./_homeComponents/Hero";
+import RecentJobs from "./_homeComponents/RecentJobs";
+import Categories from "./_homeComponents/Categories";
 
-  useEffect(() => {
-    if (user) {
-      router.replace("/dashboard"); // redirect to dashboard
-    }
-  }, [user, router]);
+// Main Homepage Component
+const Homepage: React.FC = () => {
+  return (
+    <div className="min-h-screen bg-white">
+      <main>
+        <Hero />
+        <RecentJobs />
+        <Categories />
+      </main>
+    </div>
+  );
+};
 
-  if (user) return <p>Redirecting to dashboard...</p>;
-
-  const Login = dynamic(() => import("./auth/page"), { ssr: false });
-  return <Login />;
-}
-
+export default Homepage;
