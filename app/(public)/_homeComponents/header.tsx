@@ -2,12 +2,17 @@
 import React, { useState, useEffect } from "react";
 import { Briefcase, Menu, X, ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "@/app/provider";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import LoginModal from "./LoginModal";
 
 // Header Component
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeLink, setActiveLink] = useState("Home");
+
+  const { user, setOpenLoginModal, logout } = useAuth();
 
   // Handle scroll effect
   useEffect(() => {
@@ -105,23 +110,46 @@ const Header: React.FC = () => {
 
             {/* Desktop Auth Buttons */}
             <div className="hidden md:flex items-center space-x-3">
-              <button
-                className="relative text-white px-4 py-2 rounded-lg font-medium overflow-hidden group"
-                style={{ animation: "slideDown 0.5s ease-out 0.6s both" }}
-              >
-                <span className="relative z-10 group-hover:text-emerald-400 transition-colors duration-300">
-                  Login
-                </span>
-                <span className="absolute inset-0 bg-white/5 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-              </button>
-              <button
-                className="relative bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-6 py-2 rounded-lg font-medium overflow-hidden group shadow-lg shadow-emerald-500/20"
-                style={{ animation: "slideDown 0.5s ease-out 0.7s both" }}
-              >
-                <span className="relative z-10">Register</span>
-                <span className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-teal-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
-                <span className="absolute inset-0 bg-white/20 scale-0 group-hover:scale-100 transition-transform duration-500 rounded-full"></span>
-              </button>
+              {!user ? (
+                <>
+                  <button
+                    onClick={() => setOpenLoginModal(true)}
+                    className="relative text-white px-4 py-2 rounded-lg font-medium overflow-hidden group"
+                  >
+                    <span className="relative z-10 group-hover:text-emerald-400 transition-colors duration-300">
+                      Login
+                    </span>
+                    <span className="absolute inset-0 bg-white/5 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+                  </button>
+                  <button className="relative bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-6 py-2 rounded-lg font-medium overflow-hidden group shadow-lg shadow-emerald-500/20">
+                    <span className="relative z-10">Register</span>
+                    <span className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-teal-600 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+                    <span className="absolute inset-0 bg-white/20 scale-0 group-hover:scale-100 transition-transform duration-500 rounded-full"></span>
+                  </button>
+                </>
+              ) : (
+                <div
+                  onClick={() => (window.location.href = "/dashboard")}
+                  className="flex items-center gap-3 cursor-pointer hover:bg-gray-800/60 px-3 py-2 rounded-lg transition"
+                >
+                  <Avatar className="h-8 w-8 border border-emerald-400/40">
+                    <AvatarImage src={user.avatar_url} />
+                    <AvatarFallback>{user.full_name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <span className="text-white font-medium">
+                    {user.full_name}
+                  </span>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      logout();
+                    }}
+                    className="text-xs text-gray-400 hover:text-red-400 transition ml-2"
+                  >
+                    Logout
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* Mobile Menu Button */}
@@ -218,14 +246,38 @@ const Header: React.FC = () => {
               : "none",
           }}
         >
-          <div className="space-y-3">
-            <button className="w-full text-white px-4 py-3 rounded-xl font-medium border border-gray-700 hover:bg-gray-800/50 hover:border-emerald-500/50 transition-all duration-300">
-              Login
-            </button>
-            <button className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 py-3 rounded-xl font-medium shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 hover:scale-105 transition-all duration-300">
-              Register
-            </button>
-          </div>
+          {!user ? (
+            <>
+              <div className="space-y-3">
+                <button className="w-full text-white px-4 py-3 rounded-xl font-medium border border-gray-700 hover:bg-gray-800/50 hover:border-emerald-500/50 transition-all duration-300" onClick={() => setOpenLoginModal(true)}>
+                  Login
+                </button>
+                <button className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 py-3 rounded-xl font-medium shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/40 hover:scale-105 transition-all duration-300">
+                  Register
+                </button>
+              </div>
+            </>
+          ) : (
+            <div
+              onClick={() => (window.location.href = "/dashboard")}
+              className="flex items-center gap-3 cursor-pointer hover:bg-gray-800/60 px-3 py-2 rounded-lg transition"
+            >
+              <Avatar className="h-8 w-8 border border-emerald-400/40">
+                <AvatarImage src={user.avatar_url} />
+                <AvatarFallback>{user.full_name.charAt(0)}</AvatarFallback>
+              </Avatar>
+              <span className="text-white font-medium">{user.full_name}</span>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  logout();
+                }}
+                className="text-xs text-gray-400 hover:text-red-400 transition ml-2"
+              >
+                Logout
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -265,6 +317,8 @@ const Header: React.FC = () => {
           animation: fade-in 0.3s ease-out;
         }
       `}</style>
+
+      <LoginModal />
     </>
   );
 };
