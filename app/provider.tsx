@@ -7,6 +7,7 @@ import { toast } from "sonner";
 type Profile = {
   id: string;
   full_name: string;
+  role: string,
   email: string;
   avatar_url?: string;
 };
@@ -26,6 +27,7 @@ const DUMMY_USER = {
   id: "1",
   full_name: "John Doe",
   email: "john@gmail.com",
+  role: "User",
   password: "123456",
   avatar_url: "https://www.alucoildesign.com/assets/pages/media/profile/profile_user.jpg",
 };

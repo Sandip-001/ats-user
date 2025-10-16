@@ -9,7 +9,10 @@ import {
   Linkedin,
   Github,
   Youtube,
-  Globe
+  Globe,
+  Home,
+  Building2,
+  Phone
 } from 'lucide-react';
 import path from 'path';
 
@@ -44,6 +47,23 @@ export const SidebarOptions = [
     path: "/settings",
   }
   
+];
+
+
+// ============ TYPES ============
+export interface MenuItem {
+  icon: React.ReactNode;
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+// ============ MENU DATA ============
+export const menuItems: MenuItem[] = [
+  { icon: <Home className="w-5 h-5" />, label: 'Home', href: '/' },
+  { icon: <Building2 className="w-5 h-5" />, label: 'About Us', href: '/about-us' },
+  { icon: <Briefcase className="w-5 h-5" />, label: 'Jobs', href: '/jobs' },
+  { icon: <Phone className="w-5 h-5" />, label: 'Contact Us', href: '/contact' },
 ];
 
 
